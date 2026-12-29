@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="مهامي — تطبيق عربي لتنظيم المهام وإرفاق الملفات ومعاينتها جنب كل مهمة مع تتبع الصفحات ومؤقت تركيز." />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="مهامي" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>مهامي — مساحة المهام والملفات</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f4f6fb;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #eef2f7;
+      --card-border: #e5eaf1;
+      --border: #d7dfea;
+      --foreground: #0f172a;
+      --muted-foreground: #5b6b82;
+      --placeholder: #8a97ab;
+      --code-foreground: #1e293b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+      --accent: #0891b2;
+      --link: #1d4ed8;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html[data-theme="dark"] {
+      --background: #0d1117;
+      --content: #111827;
+      --card: #161d29;
+      --sidebar: #101622;
+      --card-border: #243044;
+      --border: #2f3e56;
+      --foreground: #eef2f8;
+      --muted-foreground: #9aa9be;
+      --placeholder: #6b7c95;
+      --code-foreground: #dbeafe;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --accent: #22d3ee;
+      --link: #60a5fa;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: "Segoe UI", "SF Pro Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    select, option {
+      background-color: var(--card);
+      color: var(--foreground);
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: color-mix(in srgb, var(--muted-foreground) 50%, transparent);
+    }
+
+    .surface-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+    }
+    .surface-subtle {
+      background-color: var(--content);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background-color: color-mix(in srgb, var(--secondary) 78%, var(--foreground) 8%);
+    }
+
+    .btn-ghost {
+      color: var(--muted-foreground);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+      color: var(--foreground);
+    }
+
+    .nav-tab {
+      color: var(--muted-foreground);
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-tab:hover {
+      color: var(--foreground);
+      background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+    }
+    .nav-tab.active {
+      background-color: color-mix(in srgb, var(--primary) 12%, var(--card));
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 28%, transparent);
+      font-weight: 700;
+    }
+
+    .pill-high {
+      background-color: color-mix(in srgb, var(--error) 14%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
+    }
+    .pill-medium {
+      background-color: color-mix(in srgb, var(--warning) 15%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+    }
+    .pill-low {
+      background-color: color-mix(in srgb, var(--success) 14%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 28%, transparent);
+    }
+    .pill-accent {
+      background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .pill-muted {
+      background-color: color-mix(in srgb, var(--foreground) 6%, transparent);
+      color: var(--muted-foreground);
+      border: 1px solid var(--card-border);
+    }
+
+    .task-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+    .task-card:hover {
+      border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+    }
+    .task-card.selected {
+      border-color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 6%, var(--card));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+    .task-card.drag-over {
+      border: 2px dashed var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 10%, var(--card));
+      transform: scale(1.01);
+    }
+
+    .dropzone-active {
+      border-color: var(--primary) !important;
+      background-color: color-mix(in srgb, var(--primary) 9%, var(--card)) !important;
+    }
+
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      border-radius: 6px;
+      border: 1.5px solid color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+      background: transparent;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .custom-check::before {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-right: 2px solid var(--primary-foreground);
+      border-top: 2px solid var(--primary-foreground);
+      transform: rotate(135deg) scale(0);
+      margin-top: -2px;
+      transition: transform 0.12s ease;
+    }
+    .custom-check:checked {
+      background-color: var(--success);
+      border-color: var(--success);
+    }
+    .custom-check:checked::before {
+      transform: rotate(135deg) scale(1);
+    }
+
+    .input-field {
+      background-color: var(--content);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-field::placeholder { color: var(--placeholder); }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+
+    .priority-choice {
+      border: 1px solid var(--border);
+      background-color: var(--content);
+      color: var(--muted-foreground);
+      transition: all 0.15s ease;
+    }
+    .priority-choice.active-high {
+      background-color: color-mix(in srgb, var(--error) 14%, var(--card));
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+      font-weight: 700;
+    }
+    .priority-choice.active-medium {
+      background-color: color-mix(in srgb, var(--warning) 15%, var(--card));
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+      font-weight: 700;
+    }
+    .priority-choice.active-low {
+      background-color: color-mix(in srgb, var(--success) 14%, var(--card));
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 45%, transparent);
+      font-weight: 700;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Focus / expanded preview mode — uses clean solid app background, NEVER black */
+    .focus-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background-color: var(--background);
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    @keyframes slideReveal {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .panel-enter { animation: slideReveal 0.18s ease forwards; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter { animation: fadeSlideUp 0.2s ease forwards; }
+
+    .progress-fill {
+      background-color: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .progress-fill.complete { background-color: var(--success); }
+
+    .preview-prose h1, .preview-prose h2, .preview-prose h3 {
+      font-weight: 700;
+      margin-top: 1em;
+      margin-bottom: 0.4em;
+      color: var(--foreground);
+    }
+    .preview-prose h1 { font-size: 1.2rem; }
+    .preview-prose h2 { font-size: 1.02rem; }
+    .preview-prose p { margin: 0.45em 0; line-height: 1.75; }
+    .preview-prose ul { list-style: disc; padding-inline-start: 1.4rem; margin: 0.4em 0; }
+    .preview-prose li { margin: 0.25em 0; line-height: 1.65; }
+    .preview-prose code {
+      background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+      color: var(--code-foreground);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    .preview-prose blockquote {
+      border-inline-start: 3px solid var(--primary);
+      padding-inline-start: 12px;
+      margin: 0.6em 0;
+      color: var(--muted-foreground);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="app" class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col gap-3.5">
+
+    <!-- Top Application Bar -->
+    <header class="surface-card rounded-2xl px-3.5 sm:px-5 py-3 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+               style="background-color: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold leading-tight truncate">مهامي</h1>
+              <span class="hidden sm:inline-flex text-xs px-2 py-0.5 rounded-full pill-muted">مساحة مهام وملفات</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">رتّب مهامك وذاكر ملفاتك جنبها في مكان واحد</p>
+          </div>
+        </div>
+
+        <!-- Primary Controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="timerToggleBtn" type="button"
+                  class="btn-secondary rounded-xl px-3 py-2 flex items-center gap-2 text-xs font-medium cursor-pointer"
+                  title="مؤقت التركيز (بومودورو)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2.5 2.5"></path>
+              <path d="M5 3L2 6"></path>
+              <path d="M22 6l-3-3"></path>
+            </svg>
+            <span id="headerTimerReadout" class="font-mono tabular-nums" dir="ltr">25:00</span>
+            <span id="headerTimerDot" class="w-2 h-2 rounded-full hidden" style="background-color: var(--success);"></span>
+          </button>
+
+          <button id="toggleNewTaskBtn" type="button"
+                  class="btn-primary rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span id="toggleNewTaskLabel">مهمة جديدة</span>
+          </button>
+
+          <button id="installAppBtn" type="button"
+                  class="hidden btn-secondary rounded-xl px-3 py-2 text-xs font-semibold items-center gap-1.5 cursor-pointer"
+                  title="تثبيت مهامي كتطبيق على جهازك">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            تثبيت التطبيق
+          </button>
+
+          <button id="themeToggleBtn" type="button"
+                  class="btn-secondary rounded-xl p-2 cursor-pointer" title="تبديل الوضع الفاتح / الداكن" aria-label="تبديل المظهر">🌙</button>
+
+          <div class="relative">
+            <button id="moreMenuBtn" type="button"
+                    class="btn-secondary rounded-xl p-2 cursor-pointer" title="خيارات إضافية" aria-label="خيارات إضافية">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+            <div id="moreMenuDropdown"
+                 class="hidden absolute left-0 mt-2 w-56 surface-card rounded-xl shadow-lg p-1.5 text-xs" style="z-index: 40;">
+              <button id="exportDataBtn" type="button" class="w-full text-right px-3 py-2 rounded-lg btn-ghost flex items-center gap-2 cursor-pointer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                تصدير نسخة احتياطية (JSON)
+              </button>
+              <button id="importDataBtn" type="button" class="w-full text-right px-3 py-2 rounded-lg btn-ghost flex items-center gap-2 cursor-pointer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                استيراد نسخة احتياطية
+              </button>
+              <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+              <div class="my-1 border-t border-[var(--card-border)]"></div>
+              <button id="clearCompletedBtn" type="button" class="w-full text-right px-3 py-2 rounded-lg btn-ghost flex items-center gap-2 cursor-pointer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>
+                حذف المهام المكتملة
+              </button>
+              <button id="resetDemoBtn" type="button" class="w-full text-right px-3 py-2 rounded-lg btn-ghost flex items-center gap-2 cursor-pointer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                إضافة أمثلة توضيحية
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] flex-wrap">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="mainNavTabs">
+          <button type="button" data-view="tasks" class="nav-tab active rounded-xl px-3.5 py-1.5 text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            المهام
+            <span id="navTasksCount" class="pill-muted px-1.5 py-0.5 rounded-md tabular-nums">0</span>
+          </button>
+          <button type="button" data-view="library" class="nav-tab rounded-xl px-3.5 py-1.5 text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            مكتبة الملفات
+            <span id="navFilesCount" class="pill-muted px-1.5 py-0.5 rounded-md tabular-nums">0</span>
+          </button>
+          <button type="button" data-view="stats" class="nav-tab rounded-xl px-3.5 py-1.5 text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            ملخص الإنجاز
+          </button>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+          <span>الإنجاز: <strong id="statCompletion" class="text-[var(--foreground)] tabular-nums">0/0</strong></span>
+          <span class="w-px h-3.5 bg-[var(--border)]"></span>
+          <span>التركيز: <strong id="statFocusMins" class="text-[var(--foreground)] tabular-nums">0 د</strong></span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Collapsible Pomodoro Timer Panel -->
+    <section id="timerPanel" class="hidden surface-card rounded-2xl px-4 py-3.5 panel-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="text-2xl sm:text-3xl font-bold font-mono tabular-nums" id="timerDisplay" dir="ltr">25:00</div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-xs font-bold" id="timerModeLabel">جلسة تركيز</span>
+            <span class="text-xs text-[var(--muted-foreground)] truncate max-w-[230px]" id="timerTaskLabel">اختر مهمة لربط الوقت بها</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-timer-mode="25" data-timer-label="جلسة تركيز" class="timer-preset btn-secondary text-xs rounded-lg px-2.5 py-1.5 cursor-pointer">25د</button>
+          <button type="button" data-timer-mode="50" data-timer-label="تركيز عميق" class="timer-preset btn-secondary text-xs rounded-lg px-2.5 py-1.5 cursor-pointer">50د</button>
+          <button type="button" data-timer-mode="5" data-timer-label="استراحة قصيرة" class="timer-preset btn-secondary text-xs rounded-lg px-2.5 py-1.5 cursor-pointer">استراحة 5د</button>
+          <button type="button" data-timer-mode="15" data-timer-label="استراحة طويلة" class="timer-preset btn-secondary text-xs rounded-lg px-2.5 py-1.5 cursor-pointer">15د</button>
+          <span class="w-px h-5 bg-[var(--border)] mx-1 hidden sm:block"></span>
+          <button id="timerStartPauseBtn" type="button" class="btn-primary text-xs font-semibold rounded-lg px-4 py-1.5 cursor-pointer">ابدأ</button>
+          <button id="timerResetBtn" type="button" class="btn-secondary text-xs rounded-lg px-3 py-1.5 cursor-pointer">تصفير</button>
+          <button id="timerLogBtn" type="button" class="btn-secondary text-xs rounded-lg px-3 py-1.5 cursor-pointer">+ سجّل للمهمة</button>
+          <button id="timerMuteBtn" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" title="كتم/تفعيل الصوت"></button>
+        </div>
+      </div>
+      <div class="w-full h-1.5 rounded-full mt-3 overflow-hidden" style="background-color: color-mix(in srgb, var(--foreground) 8%, transparent);">
+        <div id="timerProgressBar" class="h-full progress-fill" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- INLINE New / Edit Task Composer Panel (NO dark full-screen overlay!) -->
+    <section id="taskComposerPanel" class="hidden surface-card rounded-2xl p-4 sm:p-5 panel-enter"
+             style="border-color: color-mix(in srgb, var(--primary) 40%, var(--border));">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--card-border)]">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center"
+                style="background-color: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+          </span>
+          <div>
+            <h2 id="composerHeading" class="text-sm sm:text-base font-bold leading-tight">إضافة مهمة جديدة</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">كل الخيارات مرتبة تحت بعض بوضوح بدون أي حجب للشاشة</p>
+          </div>
+        </div>
+        <button id="closeComposerBtn" type="button" class="btn-ghost rounded-xl p-2 cursor-pointer" title="إغلاق" aria-label="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="taskComposerForm" class="flex flex-col gap-4 mt-4 max-w-3xl">
+        <input type="hidden" id="composerTaskId" />
+
+        <!-- Step 1: Core Task Info -->
+        <div class="flex flex-col gap-3">
+          <div>
+            <label for="composerTitleInput" class="block text-xs font-bold mb-1.5">1. عنوان المهمة *</label>
+            <input id="composerTitleInput" type="text" required
+                   placeholder="مثال: مذاكرة الفصل الثالث — سلايدات الفيزياء"
+                   class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <!-- Subject & Due Date stacked nicely on small screens -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="composerSubjectInput" class="block text-xs font-semibold mb-1.5">المادة / التصنيف</label>
+              <input id="composerSubjectInput" list="subjectSuggestions" type="text" placeholder="مذاكرة"
+                     class="input-field w-full rounded-xl px-3 py-2 text-xs" />
+              <datalist id="subjectSuggestions"></datalist>
+            </div>
+            <div>
+              <label for="composerDueDateInput" class="block text-xs font-semibold mb-1.5">موعد الإنجاز</label>
+              <input id="composerDueDateInput" type="date"
+                     class="input-field w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <!-- Priority segmented buttons (cleaner than a dark select popup!) -->
+          <div>
+            <span class="block text-xs font-semibold mb-1.5">الأولوية</span>
+            <div class="grid grid-cols-3 gap-2" id="composerPriorityGroup">
+              <button type="button" data-priority="high" class="priority-choice rounded-xl py-2 px-3 text-xs cursor-pointer">عالية (عاجل)</button>
+              <button type="button" data-priority="medium" class="priority-choice active-medium rounded-xl py-2 px-3 text-xs cursor-pointer">متوسطة</button>
+              <button type="button" data-priority="low" class="priority-choice rounded-xl py-2 px-3 text-xs cursor-pointer">عادية</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Attachments — Stacked Clearly One Below The Other -->
+        <div class="surface-subtle rounded-2xl p-3.5 flex flex-col gap-3">
+          <span class="text-xs font-bold">2. المرفقات (اختياري)</span>
+
+          <!-- Option A: Upload / Drop File -->
+          <div class="flex flex-col gap-1.5">
+            <span class="text-xs text-[var(--muted-foreground)] font-medium">الخيار الأول: إرفاق ملف من جهازك (PDF، صورة، سلايد، نص...)</span>
+            <div id="composerDropzone"
+                 class="rounded-xl border border-dashed border-[var(--border)] px-3.5 py-3 flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer transition-colors hover:border-[var(--primary)]"
+                 style="background-color: var(--card);">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="shrink-0" style="color: var(--primary);">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span class="truncate">اضغط لاختيار ملفات أو اسحبها هنا</span>
+              </div>
+              <span class="btn-secondary px-2.5 py-1 rounded-lg shrink-0 font-medium">اختيار ملف</span>
+              <input id="composerFileInput" type="file" multiple class="hidden" />
+            </div>
+          </div>
+
+          <!-- Option B: Add External Link (right below Option A!) -->
+          <div class="flex flex-col gap-1.5 pt-2 border-t border-[var(--card-border)]">
+            <span class="text-xs text-[var(--muted-foreground)] font-medium">الخيار الثاني: إضافة رابط (YouTube / Google Drive / موقع)</span>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="composerLinkUrlInput" type="url" dir="ltr" placeholder="https://..."
+                     class="input-field flex-1 min-w-0 rounded-xl px-3 py-2 text-xs" />
+              <input id="composerLinkTitleInput" type="text" placeholder="اسم الرابط (اختياري)"
+                     class="input-field sm:w-44 rounded-xl px-3 py-2 text-xs" />
+              <button id="composerAddLinkBtn" type="button" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-semibold shrink-0 cursor-pointer">+ إضافة الرابط</button>
+            </div>
+          </div>
+
+          <div id="composerPendingFiles" class="flex flex-wrap gap-1.5 empty:hidden pt-1"></div>
+        </div>
+
+        <!-- Step 3: Pages & Notes -->
+        <div class="flex flex-col gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="composerTotalPagesInput" class="block text-xs font-semibold mb-1.5">3. عدد الصفحات / السلايدات (اختياري)</label>
+              <input id="composerTotalPagesInput" type="number" min="0" placeholder="مثال: 40"
+                     class="input-field w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label for="composerCurrentPageInput" class="block text-xs font-semibold mb-1.5">وصلت لصفحة رقم</label>
+              <input id="composerCurrentPageInput" type="number" min="0" placeholder="0"
+                     class="input-field w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label for="composerNotesInput" class="block text-xs font-semibold mb-1.5">ملاحظات أو تفاصيل المطلوب</label>
+            <textarea id="composerNotesInput" rows="3" placeholder="مثال: ركّز على الأمثلة في آخر 5 سلايدات..."
+                      class="input-field w-full rounded-xl px-3 py-2 text-xs resize-y"></textarea>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[var(--card-border)]">
+          <button id="cancelComposerBtn" type="button" class="btn-secondary rounded-xl px-4 py-2 text-xs font-medium cursor-pointer">إلغاء</button>
+          <button type="submit" class="btn-primary rounded-xl px-6 py-2 text-xs sm:text-sm font-semibold cursor-pointer">حفظ المهمة</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 1: Tasks Workspace -->
+    <main id="tasksView" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start min-w-0">
+      <!-- Tasks List Column -->
+      <section id="tasksListPane" class="lg:col-span-5 xl:col-span-4 flex flex-col gap-3 min-w-0">
+        <!-- Quick Add (Stacked Cleanly: Input row + File Dropzone row below it) -->
+        <div class="surface-card rounded-2xl p-3 flex flex-col gap-2.5">
+          <form id="quickAddForm" class="flex flex-col sm:flex-row gap-2">
+            <input id="quickAddInput" type="text" placeholder="أضف مهمة سريعة واضغط Enter..."
+                   class="input-field flex-1 min-w-0 rounded-xl px-3 py-2 text-sm" />
+            <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold shrink-0 cursor-pointer">إضافة سريعة</button>
+          </form>
+
+          <div id="quickFileDropzone"
+               class="rounded-xl border border-dashed border-[var(--border)] px-3 py-2.5 flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] transition-colors cursor-pointer hover:border-[var(--primary)]">
+            <div class="flex items-center gap-2 min-w-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="shrink-0" style="color: var(--primary);">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              </svg>
+              <span class="truncate">أو اسحب ملف هنا لإنشاء مهمة منه</span>
+            </div>
+            <span class="pill-muted px-2 py-0.5 rounded-md shrink-0">رفع ملف</span>
+            <input id="quickFileInput" type="file" multiple class="hidden" />
+          </div>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="surface-card rounded-2xl p-3 flex flex-col gap-2.5">
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 min-w-0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="searchInput" type="search" placeholder="ابحث في المهام أو الملفات..."
+                     class="input-field w-full rounded-xl pr-9 pl-3 py-1.5 text-xs" />
+            </div>
+            <select id="sortSelect" class="input-field rounded-xl px-2.5 py-1.5 text-xs shrink-0 cursor-pointer">
+              <option value="newest">الأحدث</option>
+              <option value="priority">الأولوية</option>
+              <option value="due">الموعد</option>
+              <option value="progress">الأقل تقدمًا</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="statusFilterBar">
+            <button type="button" data-filter="all" class="filter-tab text-xs rounded-lg px-2.5 py-1 whitespace-nowrap cursor-pointer font-medium">الكل</button>
+            <button type="button" data-filter="active" class="filter-tab text-xs rounded-lg px-2.5 py-1 whitespace-nowrap cursor-pointer font-medium">قيد التنفيذ</button>
+            <button type="button" data-filter="today" class="filter-tab text-xs rounded-lg px-2.5 py-1 whitespace-nowrap cursor-pointer font-medium">اليوم</button>
+            <button type="button" data-filter="with_files" class="filter-tab text-xs rounded-lg px-2.5 py-1 whitespace-nowrap cursor-pointer font-medium">فيها ملفات</button>
+            <button type="button" data-filter="done" class="filter-tab text-xs rounded-lg px-2.5 py-1 whitespace-nowrap cursor-pointer font-medium">مكتملة</button>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="subjectFilterBar"></div>
+        </div>
+
+        <!-- Progress Strip -->
+        <div class="surface-card rounded-2xl px-3.5 py-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">نسبة إنجاز المهام</span>
+            <span id="overallPercentLabel" class="font-bold tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: color-mix(in srgb, var(--foreground) 8%, transparent);">
+            <div id="overallProgressBar" class="h-full progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Task Cards -->
+        <div id="taskListContainer" class="flex flex-col gap-2.5 pb-4"></div>
+      </section>
+
+      <!-- Detail & File Preview Pane -->
+      <section id="detailPane" class="hidden lg:flex lg:col-span-7 xl:col-span-8 flex-col gap-3 min-w-0"></section>
+    </main>
+
+    <!-- VIEW 2: Files Library -->
+    <section id="libraryView" class="hidden flex-col gap-3">
+      <div class="surface-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold">مكتبة كل الملفات والمرفقات</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">كل ملفاتك وروابطك اللي ضفتها في كل المهام متجمعة هنا — اضغط على أي ملف لفتحه جوه مهمته.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="librarySearchInput" type="search" placeholder="ابحث باسم الملف..."
+                 class="input-field rounded-xl px-3 py-1.5 text-xs w-full sm:w-56" />
+          <select id="libraryTypeFilter" class="input-field rounded-xl px-2.5 py-1.5 text-xs cursor-pointer">
+            <option value="all">كل الأنواع</option>
+            <option value="pdf">PDF</option>
+            <option value="image">صور</option>
+            <option value="text">نصوص وملخصات</option>
+            <option value="slides">سلايدات</option>
+            <option value="link">روابط</option>
+            <option value="video">فيديو</option>
+          </select>
+        </div>
+      </div>
+      <div id="libraryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- VIEW 3: Progress Summary -->
+    <section id="statsView" class="hidden flex-col gap-3"></section>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm flex flex-col gap-2 pointer-events-none" style="z-index: 70;"></div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. Storage Layer (localStorage + IndexedDB for local files)
+      // ============================================================
+      const STORAGE_KEY = "mahami_app_state_v2";
+      const DB_NAME = "mahami_files_db_v1";
+      const STORE_NAME = "files";
+
+      const memoryBlobs = new Map();
+      const objectUrlCache = new Map();
+      let dbPromise = null;
+
+      function openFilesDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) { resolve(null); return; }
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: "id" });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch { resolve(null); }
+        });
+        return dbPromise;
+      }
+
+      async function saveFileBlob(id, blob, meta = {}) {
+        memoryBlobs.set(id, { blob, ...meta });
+        const db = await openFilesDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).put({ id, blob, name: meta.name || "", mime: meta.mime || blob.type || "" });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch { resolve(false); }
+        });
+      }
+
+      async function getFileBlob(id) {
+        if (memoryBlobs.has(id)) return memoryBlobs.get(id).blob;
+        const db = await openFilesDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, "readonly");
+            const req = tx.objectStore(STORE_NAME).get(id);
+            req.onsuccess = () => {
+              if (req.result && req.result.blob) {
+                memoryBlobs.set(id, req.result);
+                resolve(req.result.blob);
+              } else resolve(null);
+            };
+            req.onerror = () => resolve(null);
+          } catch { resolve(null); }
+        });
+      }
+
+      async function deleteFileBlob(id) {
+        memoryBlobs.delete(id);
+        if (objectUrlCache.has(id)) {
+          URL.revokeObjectURL(objectUrlCache.get(id));
+          objectUrlCache.delete(id);
+        }
+        const db = await openFilesDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).delete(id);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch { resolve(false); }
+        });
+      }
+
+      async function getObjectUrl(id, fallbackBlob = null) {
+        if (objectUrlCache.has(id)) return objectUrlCache.get(id);
+        const blob = fallbackBlob || (await getFileBlob(id));
+        if (!blob) return null;
+        const url = URL.createObjectURL(blob);
+        objectUrlCache.set(id, url);
+        return url;
+      }
+
+      // ============================================================
+      // 2. Helpers
+      // ============================================================
+      function uid(prefix = "id") {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+      function todayISO() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+      function addDaysISO(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function safeUrl(raw) {
+        try {
+          const parsed = new URL(raw);
+          return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "#";
+        } catch { return "#"; }
+      }
+      function getExt(name = "") {
+        const idx = name.lastIndexOf(".");
+        return idx > -1 ? name.slice(idx + 1).toLowerCase() : "";
+      }
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return "";
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      }
+      function formatDateLabel(iso) {
+        if (!iso) return "";
+        if (iso === todayISO()) return "اليوم";
+        if (iso === addDaysISO(1)) return "غدًا";
+        const [y, m, d] = iso.split("-").map(Number);
+        if (!y || !m || !d) return iso;
+        try {
+          return new Date(y, m - 1, d).toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
+        } catch { return iso; }
+      }
+      function isOverdue(iso, done) {
+        return Boolean(iso && !done && iso < todayISO());
+      }
+      function getFileKind(att) {
+        if (att.type === "link") return "link";
+        const mime = (att.mime || "").toLowerCase();
+        const ext = (att.ext || getExt(att.name)).toLowerCase();
+        if (mime === "application/pdf" || ext === "pdf") return "pdf";
+        if (mime.startsWith("image/") || ["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) return "image";
+        if (mime.startsWith("video/") || ["mp4", "webm", "mov", "ogg"].includes(ext)) return "video";
+        if (mime.startsWith("audio/") || ["mp3", "wav", "m4a", "aac", "oga"].includes(ext)) return "audio";
+        if (mime.startsWith("text/") || ["md", "txt", "csv", "json", "js", "ts", "py", "html", "css", "sql", "log"].includes(ext)) return "text";
+        if (["ppt", "pptx", "key"].includes(ext)) return "slides";
+        if (["doc", "docx", "rtf", "odt"].includes(ext)) return "doc";
+        if (["xls", "xlsx"].includes(ext)) return "sheet";
+        return "other";
+      }
+      function fileBadgeIcon(kind) {
+        switch (kind) {
+          case "pdf": return { label: "PDF", color: "var(--error)" };
+          case "slides": return { label: "PPT", color: "var(--warning)" };
+          case "image": return { label: "IMG", color: "var(--accent)" };
+          case "video": return { label: "VID", color: "var(--primary)" };
+          case "audio": return { label: "AUD", color: "var(--success)" };
+          case "text": return { label: "TXT", color: "var(--link)" };
+          case "doc": return { label: "DOC", color: "var(--primary)" };
+          case "sheet": return { label: "XLS", color: "var(--success)" };
+          case "link": return { label: "URL", color: "var(--link)" };
+          default: return { label: "FILE", color: "var(--muted-foreground)" };
+        }
+      }
+      function renderSimpleMarkdown(md) {
+        const lines = String(md || "").split(/\r?\n/);
+        let html = "";
+        let inList = false;
+        const fmt = (text) => escapeHtml(text)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/`(.+?)`/g, "<code>$1</code>");
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line) { if (inList) { html += "</ul>"; inList = false; } continue; }
+          if (line.startsWith("### ")) { if (inList) { html += "</ul>"; inList = false; } html += `<h3>${fmt(line.slice(4))}</h3>`; }
+          else if (line.startsWith("## ")) { if (inList) { html += "</ul>"; inList = false; } html += `<h2>${fmt(line.slice(3))}</h2>`; }
+          else if (line.startsWith("# ")) { if (inList) { html += "</ul>"; inList = false; } html += `<h1>${fmt(line.slice(2))}</h1>`; }
+          else if (line.startsWith("> ")) { if (inList) { html += "</ul>"; inList = false; } html += `<blockquote>${fmt(line.slice(2))}</blockquote>`; }
+          else if (line.startsWith("- ") || line.startsWith("* ")) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${fmt(line.slice(2))}</li>`; }
+          else { if (inList) { html += "</ul>"; inList = false; } html += `<p>${fmt(line)}</p>`; }
+        }
+        if (inList) html += "</ul>";
+        return html;
+      }
+      function getTaskProgress(task) {
+        if (task.done) return 100;
+        const hasPages = task.totalPages > 0;
+        const hasSubs = task.subtasks && task.subtasks.length > 0;
+        if (hasPages && hasSubs) {
+          const p = Math.min(100, Math.round((task.currentPage / task.totalPages) * 100));
+          const s = Math.round((task.subtasks.filter((x) => x.done).length / task.subtasks.length) * 100);
+          return Math.round((p + s) / 2);
+        }
+        if (hasPages) return Math.min(100, Math.round((task.currentPage / task.totalPages) * 100));
+        if (hasSubs) return Math.round((task.subtasks.filter((x) => x.done).length / task.subtasks.length) * 100);
+        return 0;
+      }
+
+      // ============================================================
+      // 3. Starter Demo Tasks
+      // ============================================================
+      function createDemoTasks() {
+        const today = todayISO();
+        const tomorrow = addDaysISO(1);
+        const summaryMd = `# ملخص الفصل الأول — إدارة الوقت
+
+> مثال لملف مرفق جنب المهمة تقدر تقرأه وتلخّص منه بدون ما تغيّر الصفحة.
+
+## أهم النقاط (سلايد 1 إلى 20)
+- **تقنية بومودورو**: 25 دقيقة تركيز + 5 دقائق راحة باستخدام المؤقت بالأعلى.
+- **قاعدة الـ 3 أولويات**: ركّز على أهم 3 مهام اليوم فقط.
+- **كل مهمة بملفها**: ارفع ملف PDF أو السلايد جنب المهمة عشان تبدأ مذاكرة فورًا.
+
+## خطوات التطبيق
+- حرّك عدّاد الصفحات فوق عشان تعرف وقفت عند سلايد كام.
+- اضغط على تبويب **مكتبة الملفات** عشان تشوف كل ملفاتك متجمعة في مكان واحد.`;
+
+        const slideSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <rect width="800" height="420" rx="20" fill="#0f172a"/>
+  <text x="400" y="68" text-anchor="middle" fill="#f8fafc" font-family="Arial, sans-serif" font-size="26" font-weight="bold">خطة إنهاء الفصل — نموذج سلايد</text>
+  <text x="400" y="100" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="15">تقدر ترفع صور الشرح أو السلايدات وتعاينها هنا بوضوح</text>
+  <rect x="65" y="145" width="200" height="190" rx="16" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/>
+  <text x="165" y="200" text-anchor="middle" fill="#38bdf8" font-family="Arial, sans-serif" font-size="21" font-weight="bold">1. الفهم</text>
+  <text x="165" y="238" text-anchor="middle" fill="#e2e8f0" font-family="Arial, sans-serif" font-size="15">قراءة السلايدات</text>
+  <text x="165" y="268" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="13">من سلايد 1 إلى 15</text>
+  <rect x="300" y="145" width="200" height="190" rx="16" fill="#143d33" stroke="#34d399" stroke-width="2"/>
+  <text x="400" y="200" text-anchor="middle" fill="#34d399" font-family="Arial, sans-serif" font-size="21" font-weight="bold">2. التلخيص</text>
+  <text x="400" y="238" text-anchor="middle" fill="#e2e8f0" font-family="Arial, sans-serif" font-size="15">تدوين القوانين</text>
+  <text x="400" y="268" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="13">في خانة الملاحظات</text>
+  <rect x="535" y="145" width="200" height="190" rx="16" fill="#3f2d14" stroke="#fbbf24" stroke-width="2"/>
+  <text x="635" y="200" text-anchor="middle" fill="#fbbf24" font-family="Arial, sans-serif" font-size="21" font-weight="bold">3. التطبيق</text>
+  <text x="635" y="238" text-anchor="middle" fill="#e2e8f0" font-family="Arial, sans-serif" font-size="15">حل التمارين</text>
+  <text x="635" y="268" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="13">5 أسئلة مراجعة</text>
+  <text x="400" y="382" text-anchor="middle" fill="#64748b" font-family="Arial, sans-serif" font-size="13">مهامي • معاينة مباشرة</text>
+</svg>`;
+
+        const checklistTxt = `خطة تسليم المشروع:\n1. مراجعة المتطلبات الأساسية.\n2. إرفاق الملفات المرجعية بكل مهمة.\n3. حفظ نسخة احتياطية JSON.`;
+
+        return [
+          {
+            id: uid("task"),
+            title: "مذاكرة الفصل الأول — إدارة الوقت (سلايدات 1–20)",
+            subject: "مذاكرة",
+            priority: "high",
+            dueDate: today,
+            done: false,
+            currentPage: 8,
+            totalPages: 20,
+            focusMinutes: 25,
+            notes: "وقفت عند سلايد 8 (قاعدة 80/20).\nراجع أهم سؤال في التمارين.",
+            createdAt: Date.now() - 3600000,
+            updatedAt: Date.now() - 1200000,
+            subtasks: [
+              { id: uid("sub"), text: "سلايد 1–8: المقدمة والمفاهيم", done: true },
+              { id: uid("sub"), text: "سلايد 9–15: أمثلة تقسيم الوقت", done: false },
+              { id: uid("sub"), text: "سلايد 16–20: حل التمارين", done: false }
+            ],
+            attachments: [
+              { id: uid("att"), name: "ملخص_الفصل_الأول.md", type: "file", mime: "text/markdown", ext: "md", size: new Blob([summaryMd]).size, demoText: summaryMd, createdAt: Date.now() - 3600000 },
+              { id: uid("att"), name: "خريطة_خطة_المذاكرة.svg", type: "file", mime: "image/svg+xml", ext: "svg", size: new Blob([slideSvg]).size, demoSvg: slideSvg, createdAt: Date.now() - 3500000 }
+            ]
+          },
+          {
+            id: uid("task"),
+            title: "تجهيز عرض المشروع وإرفاق الملفات المرجعية",
+            subject: "شغل",
+            priority: "medium",
+            dueDate: tomorrow,
+            done: false,
+            currentPage: 2,
+            totalPages: 10,
+            focusMinutes: 15,
+            notes: "راجع ترتيب الشرائح قبل الإرسال.",
+            createdAt: Date.now() - 7200000,
+            updatedAt: Date.now() - 5000000,
+            subtasks: [
+              { id: uid("sub"), text: "مراجعة المتطلبات", done: true },
+              { id: uid("sub"), text: "إضافة الرسوم التوضيحية", done: false }
+            ],
+            attachments: [
+              { id: uid("att"), name: "قائمة_مراجعة_المشروع.txt", type: "file", mime: "text/plain", ext: "txt", size: new Blob([checklistTxt]).size, demoText: checklistTxt, createdAt: Date.now() - 7200000 }
+            ]
+          },
+          {
+            id: uid("task"),
+            title: "تنظيم خطة الأسبوع الجديد",
+            subject: "شخصي",
+            priority: "low",
+            dueDate: today,
+            done: true,
+            currentPage: 0,
+            totalPages: 0,
+            focusMinutes: 10,
+            notes: "تم تحديد أهم 3 أهداف للأسبوع.",
+            createdAt: Date.now() - 86400000,
+            updatedAt: Date.now() - 40000000,
+            subtasks: [
+              { id: uid("sub"), text: "تحديد مواعيد المذاكرة", done: true },
+              { id: uid("sub"), text: "ترتيب أولويات الأيام", done: true }
+            ],
+            attachments: []
+          }
+        ];
+      }
+
+      // ============================================================
+      // 4. State
+      // ============================================================
+      const state = {
+        view: "tasks", // tasks | library | stats
+        tasks: [],
+        selectedTaskId: null,
+        selectedAttachmentId: null,
+        filter: "all",
+        subjectFilter: "all",
+        search: "",
+        sort: "newest",
+        librarySearch: "",
+        libraryType: "all",
+        focusMode: false,
+        mobileDetailOpen: false,
+        inlineLinkOpen: false,
+        soundEnabled: true,
+        composerOpen: false,
+        composerPriority: "medium",
+        composerPending: []
+      };
+
+      const timer = {
+        modeMinutes: 25,
+        modeLabel: "جلسة تركيز",
+        remainingSeconds: 25 * 60,
+        elapsedInRun: 0,
+        running: false,
+        intervalId: null,
+        panelOpen: false
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("mahami_app_state_v1");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.tasks)) {
+              state.tasks = parsed.tasks;
+              state.selectedTaskId = parsed.selectedTaskId || (state.tasks[0]?.id ?? null);
+              if (typeof parsed.soundEnabled === "boolean") state.soundEnabled = parsed.soundEnabled;
+              return;
+            }
+          }
+        } catch { /* ignore */ }
+        state.tasks = createDemoTasks();
+        state.selectedTaskId = state.tasks[0]?.id ?? null;
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            tasks: state.tasks,
+            selectedTaskId: state.selectedTaskId,
+            soundEnabled: state.soundEnabled
+          }));
+        } catch { /* ignore */ }
+      }
+
+      function getSelectedTask() {
+        return state.tasks.find((t) => t.id === state.selectedTaskId) || null;
+      }
+
+      // ============================================================
+      // 5. Notifications & Audio
+      // ============================================================
+      function playChime() {
+        if (!state.soundEnabled) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, now + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + i * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.14);
+            osc.stop(now + i * 0.14 + 0.5);
+          });
+        } catch { /* ignore */ }
+      }
+
+      function showToast(message, options = {}) {
+        const container = document.getElementById("toastContainer");
+        const el = document.createElement("div");
+        el.className = "toast-enter pointer-events-auto surface-card rounded-xl px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-3 text-xs";
+        const colorVar = options.type === "error" ? "var(--error)" : options.type === "warning" ? "var(--warning)" : "var(--success)";
+        el.style.borderColor = `color-mix(in srgb, ${colorVar} 42%, var(--border))`;
+
+        const span = document.createElement("span");
+        span.textContent = message;
+        el.appendChild(span);
+
+        if (options.actionLabel && typeof options.onAction === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = options.actionLabel;
+          btn.className = "font-semibold cursor-pointer px-2 py-0.5 rounded-md";
+          btn.style.color = "var(--primary)";
+          btn.style.backgroundColor = "color-mix(in srgb, var(--primary) 12%, transparent)";
+          btn.onclick = () => { options.onAction(); el.remove(); };
+          el.appendChild(btn);
+        }
+
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.2s ease";
+          setTimeout(() => el.remove(), 220);
+        }, options.duration || 3200);
+      }
+
+      // ============================================================
+      // 6. Navigation & Views
+      // ============================================================
+      function switchView(view) {
+        state.view = view;
+        document.getElementById("tasksView").classList.toggle("hidden", view !== "tasks");
+        document.getElementById("libraryView").classList.toggle("hidden", view !== "library");
+        document.getElementById("libraryView").classList.toggle("flex", view === "library");
+        document.getElementById("statsView").classList.toggle("hidden", view !== "stats");
+        document.getElementById("statsView").classList.toggle("flex", view === "stats");
+
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === view);
+        });
+
+        if (view === "library") renderLibraryView();
+        else if (view === "stats") renderStatsView();
+        else { renderTaskList(); renderDetailPane(); }
+      }
+
+      // ============================================================
+      // 7. Inline Task Composer (Zero Blackout!)
+      // ============================================================
+      function updateComposerPriorityUI() {
+        document.querySelectorAll("#composerPriorityGroup .priority-choice").forEach((btn) => {
+          btn.classList.remove("active-high", "active-medium", "active-low");
+          if (btn.dataset.priority === state.composerPriority) {
+            btn.classList.add(`active-${state.composerPriority}`);
+          }
+        });
+      }
+
+      function renderComposerPending() {
+        const el = document.getElementById("composerPendingFiles");
+        el.innerHTML = state.composerPending.map((item) => `
+          <span class="pill-muted text-xs rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5">
+            <span dir="auto" class="max-w-[180px] truncate">${escapeHtml(item.kind === "link" ? item.name : item.file.name)}</span>
+            <button type="button" class="remove-pending cursor-pointer opacity-75 hover:opacity-100 font-bold" data-temp-id="${escapeHtml(item.tempId)}">×</button>
+          </span>`).join("");
+
+        el.querySelectorAll(".remove-pending").forEach((btn) => {
+          btn.onclick = () => {
+            state.composerPending = state.composerPending.filter((p) => p.tempId !== btn.dataset.tempId);
+            renderComposerPending();
+          };
+        });
+      }
+
+      function openComposer(editTask = null) {
+        const panel = document.getElementById("taskComposerPanel");
+        const isEdit = Boolean(editTask);
+        state.composerOpen = true;
+        state.composerPending = [];
+        state.composerPriority = isEdit ? (editTask.priority || "medium") : "medium";
+
+        document.getElementById("composerHeading").textContent = isEdit ? "تعديل المهمة" : "إضافة مهمة جديدة";
+        document.getElementById("composerTaskId").value = isEdit ? editTask.id : "";
+        document.getElementById("composerTitleInput").value = isEdit ? editTask.title : "";
+        document.getElementById("composerSubjectInput").value = isEdit ? (editTask.subject || "") : "مذاكرة";
+        document.getElementById("composerDueDateInput").value = isEdit ? (editTask.dueDate || "") : todayISO();
+        document.getElementById("composerTotalPagesInput").value = isEdit && editTask.totalPages ? editTask.totalPages : "";
+        document.getElementById("composerCurrentPageInput").value = isEdit && editTask.currentPage ? editTask.currentPage : "";
+        document.getElementById("composerNotesInput").value = isEdit ? (editTask.notes || "") : "";
+        document.getElementById("composerLinkUrlInput").value = "";
+        document.getElementById("composerLinkTitleInput").value = "";
+        document.getElementById("toggleNewTaskLabel").textContent = "إغلاق النموذج";
+        updateComposerPriorityUI();
+        renderComposerPending();
+
+        panel.classList.remove("hidden");
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        setTimeout(() => document.getElementById("composerTitleInput").focus(), 60);
+      }
+
+      function closeComposer() {
+        state.composerOpen = false;
+        state.composerPending = [];
+        document.getElementById("taskComposerPanel").classList.add("hidden");
+        document.getElementById("toggleNewTaskLabel").textContent = "مهمة جديدة";
+      }
+
+      // ============================================================
+      // 8. Filters, Stats Header & Task List
+      // ============================================================
+      function getUniqueSubjects() {
+        const set = new Set(["مذاكرة", "شغل", "شخصي"]);
+        state.tasks.forEach((t) => { if (t.subject?.trim()) set.add(t.subject.trim()); });
+        return Array.from(set);
+      }
+
+      function getFilteredTasks() {
+        const q = state.search.trim().toLowerCase();
+        const today = todayISO();
+        const rank = { high: 0, medium: 1, low: 2 };
+
+        const list = state.tasks.filter((t) => {
+          if (state.filter === "active" && t.done) return false;
+          if (state.filter === "done" && !t.done) return false;
+          if (state.filter === "today" && t.dueDate !== today) return false;
+          if (state.filter === "with_files" && !(t.attachments?.length > 0)) return false;
+          if (state.subjectFilter !== "all" && (t.subject || "عام") !== state.subjectFilter) return false;
+          if (q) {
+            const hay = [
+              t.title, t.subject, t.notes,
+              ...(t.subtasks || []).map((s) => s.text),
+              ...(t.attachments || []).map((a) => a.name)
+            ].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (state.filter !== "done" && a.done !== b.done) return a.done ? 1 : -1;
+          if (state.sort === "priority") {
+            const d = (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1);
+            if (d !== 0) return d;
+          } else if (state.sort === "due") {
+            const d = (a.dueDate || "9999-12-31").localeCompare(b.dueDate || "9999-12-31");
+            if (d !== 0) return d;
+          } else if (state.sort === "progress") {
+            const d = getTaskProgress(a) - getTaskProgress(b);
+            if (d !== 0) return d;
+          }
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+        return list;
+      }
+
+      function renderStatsAndFilters() {
+        const total = state.tasks.length;
+        const done = state.tasks.filter((t) => t.done).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const totalFocus = state.tasks.reduce((sum, t) => sum + (Number(t.focusMinutes) || 0), 0);
+        const totalFiles = state.tasks.reduce((sum, t) => sum + (t.attachments?.length || 0), 0);
+
+        document.getElementById("statCompletion").textContent = `${done}/${total}`;
+        document.getElementById("statFocusMins").textContent = `${totalFocus} د`;
+        document.getElementById("navTasksCount").textContent = String(total - done);
+        document.getElementById("navFilesCount").textContent = String(totalFiles);
+        document.getElementById("overallPercentLabel").textContent = `${pct}%`;
+
+        const bar = document.getElementById("overallProgressBar");
+        bar.style.width = `${pct}%`;
+        bar.classList.toggle("complete", pct === 100 && total > 0);
+
+        document.querySelectorAll(".filter-tab").forEach((btn) => {
+          const active = btn.dataset.filter === state.filter;
+          btn.style.backgroundColor = active ? "var(--primary)" : "color-mix(in srgb, var(--foreground) 5%, transparent)";
+          btn.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+        });
+
+        const subjects = getUniqueSubjects();
+        document.getElementById("subjectSuggestions").innerHTML = subjects.map((s) => `<option value="${escapeHtml(s)}"></option>`).join("");
+
+        const chips = [{ key: "all", label: "كل المواد" }, ...subjects.map((s) => ({ key: s, label: s }))];
+        const barEl = document.getElementById("subjectFilterBar");
+        barEl.innerHTML = chips.map((c) => {
+          const active = state.subjectFilter === c.key;
+          return `<button type="button" data-subject="${escapeHtml(c.key)}"
+            class="subject-chip text-xs rounded-full px-2.5 py-0.5 whitespace-nowrap cursor-pointer border transition-colors"
+            style="${active
+              ? "background-color: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 38%, transparent);"
+              : "background-color: transparent; color: var(--muted-foreground); border-color: var(--card-border);"
+            }">${escapeHtml(c.label)}</button>`;
+        }).join("");
+
+        barEl.querySelectorAll(".subject-chip").forEach((btn) => {
+          btn.onclick = () => { state.subjectFilter = btn.dataset.subject; renderAll(); };
+        });
+      }
+
+      function renderTaskList() {
+        const container = document.getElementById("taskListContainer");
+        const tasks = getFilteredTasks();
+
+        if (!tasks.length) {
+          container.innerHTML = `
+            <div class="surface-card rounded-2xl p-6 text-center flex flex-col items-center gap-2 text-[var(--muted-foreground)]">
+              <p class="text-sm font-semibold text-[var(--foreground)]">مفيش مهام مطابقة حاليًا</p>
+              <p class="text-xs">اضغط «مهمة جديدة» بالأعلى أو اسحب ملف لإنشاء مهمة مباشرة.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = tasks.map((t) => {
+          const selected = t.id === state.selectedTaskId;
+          const progress = getTaskProgress(t);
+          const pr = {
+            high: { cls: "pill-high", label: "عالية" },
+            medium: { cls: "pill-medium", label: "متوسطة" },
+            low: { cls: "pill-low", label: "عادية" }
+          }[t.priority] || { cls: "pill-medium", label: "متوسطة" };
+          const overdue = isOverdue(t.dueDate, t.done);
+          const attCount = t.attachments?.length || 0;
+          const subDone = (t.subtasks || []).filter((s) => s.done).length;
+          const subTotal = (t.subtasks || []).length;
+
+          return `
+            <article class="task-card rounded-2xl p-3.5 cursor-pointer flex flex-col gap-2.5 ${selected ? "selected" : ""}"
+                     data-task-id="${escapeHtml(t.id)}" tabindex="0">
+              <div class="flex items-start gap-2.5">
+                <input type="checkbox" class="custom-check mt-0.5 task-toggle-check" data-task-id="${escapeHtml(t.id)}" ${t.done ? "checked" : ""} />
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="text-sm font-semibold leading-snug ${t.done ? "line-through text-[var(--muted-foreground)]" : ""}">${escapeHtml(t.title)}</h3>
+                    <span class="text-xs px-2 py-0.5 rounded-full shrink-0 ${pr.cls}">${pr.label}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-2 text-xs">
+                    ${t.subject ? `<span class="pill-accent px-2 py-0.5 rounded-md">${escapeHtml(t.subject)}</span>` : ""}
+                    ${attCount > 0 ? `<span class="pill-muted px-2 py-0.5 rounded-md">${attCount} ${attCount === 1 ? "ملف" : "ملفات"}</span>` : ""}
+                    ${t.totalPages > 0 ? `<span class="pill-muted px-2 py-0.5 rounded-md tabular-nums">ص ${t.currentPage}/${t.totalPages}</span>` : ""}
+                    ${subTotal > 0 ? `<span class="pill-muted px-2 py-0.5 rounded-md tabular-nums">خطوات ${subDone}/${subTotal}</span>` : ""}
+                    ${t.dueDate ? `<span class="px-2 py-0.5 rounded-md ${overdue ? "pill-high" : "pill-muted"}">${overdue ? "متأخرة: " : ""}${escapeHtml(formatDateLabel(t.dueDate))}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              ${(t.totalPages > 0 || subTotal > 0) ? `
+                <div class="flex items-center gap-2 pr-7">
+                  <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background-color: color-mix(in srgb, var(--foreground) 8%, transparent);">
+                    <div class="h-full progress-fill ${progress === 100 ? "complete" : ""}" style="width: ${progress}%;"></div>
+                  </div>
+                  <span class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${progress}%</span>
+                </div>` : ""}
+            </article>`;
+        }).join("");
+
+        container.querySelectorAll(".task-card").forEach((card) => {
+          const id = card.dataset.taskId;
+          card.addEventListener("click", (e) => {
+            if (e.target.closest(".task-toggle-check")) return;
+            selectTask(id, true);
+          });
+          card.addEventListener("dragover", (e) => { e.preventDefault(); card.classList.add("drag-over"); });
+          card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+          card.addEventListener("drop", async (e) => {
+            e.preventDefault();
+            card.classList.remove("drag-over");
+            const files = Array.from(e.dataTransfer?.files || []);
+            if (files.length) { await attachFilesToTask(id, files); selectTask(id, true); }
+          });
+        });
+
+        container.querySelectorAll(".task-toggle-check").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const t = state.tasks.find((item) => item.id === cb.dataset.taskId);
+            if (!t) return;
+            t.done = cb.checked;
+            if (t.done && t.totalPages > 0) t.currentPage = t.totalPages;
+            t.updatedAt = Date.now();
+            saveState();
+            renderAll();
+            showToast(t.done ? "أحسنت! تم إنجاز المهمة" : "تمت إعادة فتح المهمة");
+          });
+        });
+      }
+
+      // ============================================================
+      // 9. Detail & Built-in File Viewer Pane
+      // ============================================================
+      async function renderDetailPane() {
+        const pane = document.getElementById("detailPane");
+        const listPane = document.getElementById("tasksListPane");
+        const isMobile = window.innerWidth < 1024;
+        const task = getSelectedTask();
+
+        if (isMobile) {
+          if (state.mobileDetailOpen && task) {
+            listPane.classList.add("hidden");
+            pane.classList.remove("hidden"); pane.classList.add("flex");
+          } else {
+            listPane.classList.remove("hidden");
+            pane.classList.add("hidden"); pane.classList.remove("flex");
+          }
+        } else {
+          listPane.classList.remove("hidden");
+          pane.classList.remove("hidden"); pane.classList.add("flex");
+        }
+
+        pane.classList.toggle("focus-overlay", state.focusMode && Boolean(task));
+        document.getElementById("timerTaskLabel").textContent = task ? `مرتبط بـ: ${task.title}` : "اختر مهمة لربط الوقت بها";
+
+        if (!task) {
+          pane.innerHTML = `
+            <div class="surface-card rounded-2xl p-10 text-center flex flex-col items-center justify-center gap-3 min-h-[340px] text-[var(--muted-foreground)]">
+              <h2 class="text-base font-bold text-[var(--foreground)]">اختر مهمة لعرض ملفاتها وتفاصيلها</h2>
+              <p class="text-xs max-w-sm leading-relaxed">هنا تقدر تفتح ملف الـ PDF أو السلايد أو الصور جنب الخطوات والملاحظات.</p>
+              <button type="button" id="emptyNewTaskBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">+ مهمة جديدة</button>
+            </div>`;
+          document.getElementById("emptyNewTaskBtn")?.addEventListener("click", () => openComposer());
+          return;
+        }
+
+        const attachments = task.attachments || [];
+        if (!attachments.some((a) => a.id === state.selectedAttachmentId)) {
+          state.selectedAttachmentId = attachments[0]?.id ?? null;
+        }
+        const activeAtt = attachments.find((a) => a.id === state.selectedAttachmentId) || null;
+        const progress = getTaskProgress(task);
+        const overdue = isOverdue(task.dueDate, task.done);
+
+        pane.innerHTML = `
+          <!-- Task Header Card -->
+          <div class="surface-card rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap items-start justify-between gap-2.5">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                ${isMobile && !state.focusMode ? `
+                  <button type="button" id="mobileBackBtn" class="btn-secondary rounded-xl p-2 shrink-0 cursor-pointer" title="رجوع للمهام">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </button>` : ""}
+                <input type="checkbox" id="detailDoneCheck" class="custom-check mt-1" ${task.done ? "checked" : ""} />
+                <div class="min-w-0 flex-1">
+                  <h2 class="text-base sm:text-lg font-bold leading-snug ${task.done ? "line-through text-[var(--muted-foreground)]" : ""}">${escapeHtml(task.title)}</h2>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
+                    ${task.subject ? `<span class="pill-accent px-2 py-0.5 rounded-md">${escapeHtml(task.subject)}</span>` : ""}
+                    <span class="${task.priority === "high" ? "pill-high" : task.priority === "low" ? "pill-low" : "pill-medium"} px-2 py-0.5 rounded-full">
+                      أولوية ${task.priority === "high" ? "عالية" : task.priority === "low" ? "عادية" : "متوسطة"}
+                    </span>
+                    ${task.dueDate ? `<span class="${overdue ? "pill-high" : "pill-muted"} px-2 py-0.5 rounded-md">${overdue ? "متأخرة: " : "الموعد: "}${escapeHtml(formatDateLabel(task.dueDate))}</span>` : ""}
+                    <span class="pill-muted px-2 py-0.5 rounded-md tabular-nums">تركيز: ${task.focusMinutes || 0} د</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="toggleFocusModeBtn" class="btn-secondary rounded-xl px-2.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer">
+                  <span>${state.focusMode ? "إنهاء وضع التركيز" : "تكبير المعاينة"}</span>
+                </button>
+                <button type="button" id="editTaskBtn" class="btn-secondary rounded-xl px-2.5 py-1.5 text-xs cursor-pointer">تعديل</button>
+                <button type="button" id="deleteTaskBtn" class="btn-ghost rounded-xl p-1.5 cursor-pointer" style="color: var(--error);" title="حذف المهمة">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Slide / Page Progress -->
+            <div class="surface-subtle rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold">الصفحات / السلايدات:</span>
+                <button type="button" id="pageMinusBtn" class="btn-secondary rounded-lg w-7 h-7 font-bold cursor-pointer">−</button>
+                <input id="currentPageInput" type="number" min="0" value="${task.currentPage || 0}" class="input-field w-14 rounded-lg px-2 py-1 text-xs text-center tabular-nums" />
+                <span class="text-xs text-[var(--muted-foreground)]">من</span>
+                <input id="totalPagesInput" type="number" min="0" value="${task.totalPages || 0}" class="input-field w-14 rounded-lg px-2 py-1 text-xs text-center tabular-nums" />
+                <button type="button" id="pagePlusBtn" class="btn-secondary rounded-lg w-7 h-7 font-bold cursor-pointer">+</button>
+                ${task.totalPages > 0 ? `<button type="button" id="bookmarkPageBtn" class="btn-ghost rounded-lg px-2 py-1 text-xs cursor-pointer" style="color: var(--link);">+ سجّل وقفت فين</button>` : ""}
+              </div>
+              <div class="flex items-center gap-2 min-w-[140px] flex-1 sm:flex-none sm:w-44">
+                <div class="flex-1 h-2 rounded-full overflow-hidden" style="background-color: color-mix(in srgb, var(--foreground) 10%, transparent);">
+                  <div class="h-full progress-fill ${progress === 100 ? "complete" : ""}" style="width: ${progress}%;"></div>
+                </div>
+                <span class="text-xs font-bold tabular-nums w-9 text-left">${progress}%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attachments & Preview Card -->
+          <div id="detailDropzone" class="surface-card rounded-2xl p-4 flex flex-col gap-3 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">ملفات المهمة (${attachments.length})</h3>
+              <div class="flex items-center gap-2">
+                <button type="button" id="detailAddFileBtn" class="btn-primary rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer">+ إرفاق ملف</button>
+                <input id="detailFileInput" type="file" multiple class="hidden" />
+                <button type="button" id="toggleInlineLinkBtn" class="btn-secondary rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer">+ رابط</button>
+              </div>
+            </div>
+
+            <!-- Inline Add Link Form (NO black overlay!) -->
+            <form id="inlineLinkForm" class="${state.inlineLinkOpen ? "flex" : "hidden"} flex-col gap-2 surface-subtle rounded-xl p-3 panel-enter">
+              <span class="text-xs font-semibold">إضافة رابط مرفق للمهمة</span>
+              <input id="inlineLinkUrl" type="url" required dir="ltr" placeholder="https://example.com" class="input-field w-full rounded-xl px-3 py-2 text-xs" />
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="inlineLinkTitle" type="text" placeholder="اسم الرابط (اختياري)" class="input-field flex-1 rounded-xl px-3 py-2 text-xs" />
+                <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">حفظ الرابط</button>
+                <button type="button" id="cancelInlineLinkBtn" class="btn-secondary rounded-xl px-3 py-2 text-xs cursor-pointer">إلغاء</button>
+              </div>
+            </form>
+
+            ${attachments.length > 0 ? `
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                ${attachments.map((att) => {
+                  const badge = fileBadgeIcon(getFileKind(att));
+                  const active = activeAtt && activeAtt.id === att.id;
+                  return `
+                    <div class="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 border text-xs shrink-0 cursor-pointer att-chip"
+                         data-att-id="${escapeHtml(att.id)}"
+                         style="${active
+                           ? "background-color: color-mix(in srgb, var(--primary) 13%, var(--card)); border-color: var(--primary); color: var(--foreground);"
+                           : "background-color: var(--content); border-color: var(--card-border); color: var(--muted-foreground);"
+                         }">
+                      <span class="text-xs font-bold px-1.5 py-0.5 rounded-md" style="background-color: color-mix(in srgb, ${badge.color} 16%, transparent); color: ${badge.color};">${badge.label}</span>
+                      <span class="max-w-[160px] truncate font-medium" dir="auto">${escapeHtml(att.name)}</span>
+                      <button type="button" class="remove-att-btn p-0.5 rounded opacity-60 hover:opacity-100 cursor-pointer" data-att-id="${escapeHtml(att.id)}" title="إزالة">×</button>
+                    </div>`;
+                }).join("")}
+              </div>` : ""}
+
+            <div id="filePreviewContainer" class="surface-subtle rounded-xl overflow-hidden min-h-[210px] flex flex-col">
+              ${!activeAtt ? `
+                <div id="emptyDropArea" class="flex-1 flex flex-col items-center justify-center p-8 text-center gap-2 text-[var(--muted-foreground)] cursor-pointer">
+                  <p class="text-sm font-semibold text-[var(--foreground)]">اسحب ملفك هنا للمذاكرة جنب المهمة</p>
+                  <p class="text-xs">PDF، صور، نصوص/Markdown، صوت، فيديو، أو روابط.</p>
+                </div>` : `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">جاري تحميل المعاينة...</div>`}
+            </div>
+          </div>
+
+          <!-- Sub-steps & Notes -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div class="surface-card rounded-2xl p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">خطوات وأجزاء المهمة</h3>
+                <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${(task.subtasks || []).filter((s) => s.done).length}/${(task.subtasks || []).length}</span>
+              </div>
+              <form id="addSubtaskForm" class="flex items-center gap-2">
+                <input id="addSubtaskInput" type="text" placeholder="مثال: حل أول 5 مسائل..." class="input-field flex-1 min-w-0 rounded-xl px-3 py-1.5 text-xs" />
+                <button type="submit" class="btn-secondary rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer">+ إضافة</button>
+              </form>
+              <div class="flex flex-col gap-1.5">
+                ${(task.subtasks || []).length === 0
+                  ? `<p class="text-xs text-[var(--muted-foreground)] py-1">قسّم المهمة لأجزاء صغيرة عشان تخلصها أسرع.</p>`
+                  : (task.subtasks || []).map((s) => `
+                    <div class="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 surface-subtle">
+                      <label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
+                        <input type="checkbox" class="custom-check subtask-check" data-sub-id="${escapeHtml(s.id)}" ${s.done ? "checked" : ""} />
+                        <span class="text-xs ${s.done ? "line-through text-[var(--muted-foreground)]" : ""}">${escapeHtml(s.text)}</span>
+                      </label>
+                      <button type="button" class="remove-subtask-btn btn-ghost rounded-lg px-1.5 cursor-pointer" data-sub-id="${escapeHtml(s.id)}">×</button>
+                    </div>`).join("")}
+              </div>
+            </div>
+
+            <div class="surface-card rounded-2xl p-4 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">ملاحظاتي</h3>
+                <span id="notesSavedIndicator" class="text-xs text-[var(--muted-foreground)]">حفظ تلقائي</span>
+              </div>
+              <textarea id="detailNotesArea" rows="6" placeholder="اكتب ملخصك أو الأسئلة اللي محتاج تراجعها..."
+                        class="input-field w-full rounded-xl px-3 py-2.5 text-xs leading-relaxed resize-y flex-1">${escapeHtml(task.notes || "")}</textarea>
+            </div>
+          </div>
+        `;
+
+        // Bind Detail Events
+        document.getElementById("mobileBackBtn")?.addEventListener("click", () => { state.mobileDetailOpen = false; renderDetailPane(); });
+        document.getElementById("detailDoneCheck").addEventListener("change", (e) => {
+          task.done = e.target.checked;
+          if (task.done && task.totalPages > 0) task.currentPage = task.totalPages;
+          saveState(); renderAll();
+          showToast(task.done ? "أحسنت! تم إنجاز المهمة" : "تمت إعادة فتح المهمة");
+        });
+        document.getElementById("toggleFocusModeBtn").addEventListener("click", () => { state.focusMode = !state.focusMode; renderDetailPane(); });
+        document.getElementById("editTaskBtn").addEventListener("click", () => openComposer(task));
+        document.getElementById("deleteTaskBtn").addEventListener("click", () => deleteTaskWithUndo(task.id));
+
+        const syncPages = (curr, total) => {
+          task.totalPages = Math.max(0, Number(total) || 0);
+          task.currentPage = Math.max(0, Number(curr) || 0);
+          if (task.totalPages > 0 && task.currentPage > task.totalPages) task.currentPage = task.totalPages;
+          saveState(); renderStatsAndFilters(); renderTaskList(); renderDetailPane();
+        };
+        document.getElementById("pageMinusBtn").addEventListener("click", () => syncPages((task.currentPage || 0) - 1, task.totalPages));
+        document.getElementById("pagePlusBtn").addEventListener("click", () => {
+          const next = (task.currentPage || 0) + 1;
+          syncPages(next, task.totalPages > 0 ? task.totalPages : next);
+        });
+        document.getElementById("currentPageInput").addEventListener("change", (e) => syncPages(e.target.value, task.totalPages));
+        document.getElementById("totalPagesInput").addEventListener("change", (e) => syncPages(task.currentPage, e.target.value));
+        document.getElementById("bookmarkPageBtn")?.addEventListener("click", () => {
+          const stamp = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+          const line = `• وقفت عند صفحة/سلايد ${task.currentPage} من ${task.totalPages} (${stamp})`;
+          task.notes = task.notes ? `${task.notes}\n${line}` : line;
+          saveState(); renderDetailPane(); showToast("تم تسجيل رقم الصفحة في الملاحظات");
+        });
+
+        const detailFileInput = document.getElementById("detailFileInput");
+        document.getElementById("detailAddFileBtn").addEventListener("click", () => detailFileInput.click());
+        document.getElementById("emptyDropArea")?.addEventListener("click", () => detailFileInput.click());
+        detailFileInput.addEventListener("change", async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length) await attachFilesToTask(task.id, files);
+          detailFileInput.value = "";
+        });
+
+        document.getElementById("toggleInlineLinkBtn").addEventListener("click", () => {
+          state.inlineLinkOpen = !state.inlineLinkOpen;
+          renderDetailPane();
+          if (state.inlineLinkOpen) setTimeout(() => document.getElementById("inlineLinkUrl")?.focus(), 40);
+        });
+        document.getElementById("cancelInlineLinkBtn")?.addEventListener("click", () => {
+          state.inlineLinkOpen = false;
+          renderDetailPane();
+        });
+        document.getElementById("inlineLinkForm")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const url = document.getElementById("inlineLinkUrl").value.trim();
+          const name = document.getElementById("inlineLinkTitle").value.trim() || url;
+          if (!url || safeUrl(url) === "#") return showToast("اكتب رابط صحيح يبدأ بـ https://", { type: "warning" });
+          const attId = uid("att");
+          task.attachments = task.attachments || [];
+          task.attachments.push({ id: attId, name, type: "link", url, createdAt: Date.now() });
+          state.selectedAttachmentId = attId;
+          state.inlineLinkOpen = false;
+          saveState(); renderAll(); showToast("تمت إضافة الرابط");
+        });
+
+        const dz = document.getElementById("detailDropzone");
+        dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dropzone-active"); });
+        dz.addEventListener("dragleave", (e) => { if (!dz.contains(e.relatedTarget)) dz.classList.remove("dropzone-active"); });
+        dz.addEventListener("drop", async (e) => {
+          e.preventDefault(); dz.classList.remove("dropzone-active");
+          const files = Array.from(e.dataTransfer?.files || []);
+          if (files.length) await attachFilesToTask(task.id, files);
+        });
+
+        pane.querySelectorAll(".att-chip").forEach((chip) => {
+          chip.addEventListener("click", (e) => {
+            if (e.target.closest(".remove-att-btn")) return;
+            state.selectedAttachmentId = chip.dataset.attId;
+            renderDetailPane();
+          });
+        });
+        pane.querySelectorAll(".remove-att-btn").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const attId = btn.dataset.attId;
+            task.attachments = (task.attachments || []).filter((a) => a.id !== attId);
+            await deleteFileBlob(attId);
+            if (state.selectedAttachmentId === attId) state.selectedAttachmentId = task.attachments[0]?.id ?? null;
+            saveState(); renderAll(); showToast("تم حذف المرفق");
+          });
+        });
+
+        document.getElementById("addSubtaskForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const text = document.getElementById("addSubtaskInput").value.trim();
+          if (!text) return;
+          task.subtasks = task.subtasks || [];
+          task.subtasks.push({ id: uid("sub"), text, done: false });
+          saveState(); renderAll();
+        });
+        pane.querySelectorAll(".subtask-check").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const s = (task.subtasks || []).find((x) => x.id === cb.dataset.subId);
+            if (s) { s.done = cb.checked; saveState(); renderAll(); }
+          });
+        });
+        pane.querySelectorAll(".remove-subtask-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            task.subtasks = (task.subtasks || []).filter((x) => x.id !== btn.dataset.subId);
+            saveState(); renderAll();
+          });
+        });
+
+        let notesTimer = null;
+        const notesArea = document.getElementById("detailNotesArea");
+        const savedInd = document.getElementById("notesSavedIndicator");
+        notesArea.addEventListener("input", () => {
+          savedInd.textContent = "جاري الحفظ...";
+          clearTimeout(notesTimer);
+          notesTimer = setTimeout(() => { task.notes = notesArea.value; saveState(); savedInd.textContent = "تم الحفظ ✓"; }, 280);
+        });
+
+        if (activeAtt) await populateAttachmentPreview(activeAtt);
+      }
+
+      async function populateAttachmentPreview(att) {
+        const container = document.getElementById("filePreviewContainer");
+        if (!container) return;
+        const kind = getFileKind(att);
+        const badge = fileBadgeIcon(kind);
+        const hClass = state.focusMode ? "h-[62vh]" : "h-[340px] sm:h-[390px]";
+
+        if (kind === "link") {
+          container.innerHTML = `
+            <div class="p-6 flex flex-col items-center justify-center text-center gap-3 flex-1">
+              <p class="text-sm font-bold">${escapeHtml(att.name)}</p>
+              <p class="text-xs text-[var(--muted-foreground)] break-all" dir="ltr">${escapeHtml(att.url)}</p>
+              <a href="${escapeHtml(safeUrl(att.url))}" target="_blank" rel="noopener noreferrer" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold">فتح الرابط</a>
+            </div>`;
+          return;
+        }
+
+        if (att.demoSvg) {
+          const url = await getObjectUrl(att.id, new Blob([att.demoSvg], { type: "image/svg+xml" }));
+          container.innerHTML = previewHeader(att, badge, url) + `<div class="p-3 flex items-center justify-center overflow-auto ${hClass}"><img src="${url}" alt="${escapeHtml(att.name)}" class="max-w-full max-h-full rounded-lg object-contain" /></div>`;
+          return;
+        }
+        if (att.demoText) {
+          const url = await getObjectUrl(att.id, new Blob([att.demoText], { type: att.mime || "text/plain;charset=utf-8" }));
+          const body = att.ext === "md" ? `<div class="preview-prose text-sm">${renderSimpleMarkdown(att.demoText)}</div>` : `<pre class="text-xs leading-relaxed whitespace-pre-wrap font-mono" dir="auto">${escapeHtml(att.demoText)}</pre>`;
+          container.innerHTML = previewHeader(att, badge, url) + `<div class="p-4 sm:p-5 overflow-y-auto ${hClass}">${body}</div>`;
+          return;
+        }
+
+        const blob = await getFileBlob(att.id);
+        if (!blob) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">الملف غير موجود محليًا حاليًا — تقدر تعيد إرفاقه من زرار «إرفاق ملف».</div>`;
+          return;
+        }
+        const url = await getObjectUrl(att.id, blob);
+
+        if (kind === "pdf") {
+          container.innerHTML = previewHeader(att, badge, url) + `<div class="w-full ${hClass} flex flex-col"><iframe src="${url}" title="${escapeHtml(att.name)}" class="w-full flex-1 border-0 bg-[var(--card)]"></iframe></div>`;
+        } else if (kind === "image") {
+          container.innerHTML = previewHeader(att, badge, url) + `<div class="p-3 flex items-center justify-center overflow-auto ${hClass}"><img src="${url}" alt="${escapeHtml(att.name)}" class="max-w-full max-h-full rounded-lg object-contain" /></div>`;
+        } else if (kind === "video") {
+          container.innerHTML = previewHeader(att, badge, url) + `<div class="p-3 flex items-center justify-center ${hClass}"><video src="${url}" controls class="max-w-full max-h-full rounded-lg"></video></div>`;
+        } else if (kind === "audio") {
+          container.innerHTML = previewHeader(att, badge, url) + `<div class="p-8 flex flex-col items-center justify-center gap-3"><p class="text-sm font-semibold" dir="auto">${escapeHtml(att.name)}</p><audio src="${url}" controls class="w-full max-w-md"></audio></div>`;
+        } else if (kind === "text") {
+          const text = await blob.text();
+          const body = att.ext === "md" ? `<div class="preview-prose text-sm">${renderSimpleMarkdown(text)}</div>` : `<pre class="text-xs leading-relaxed whitespace-pre-wrap font-mono" dir="auto">${escapeHtml(text)}</pre>`;
+          container.innerHTML = previewHeader(att, badge, url) + `<div class="p-4 sm:p-5 overflow-y-auto ${hClass}">${body}</div>`;
+        } else {
+          container.innerHTML = previewHeader(att, badge, url) + `
+            <div class="p-8 flex flex-col items-center justify-center text-center gap-3 flex-1">
+              <p class="text-sm font-bold" dir="auto">${escapeHtml(att.name)}</p>
+              <p class="text-xs text-[var(--muted-foreground)]">${formatBytes(att.size)} • ملف محفوظ محليًا في المهمة</p>
+              <a href="${url}" download="${escapeHtml(att.name)}" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold">تنزيل / فتح الملف</a>
+            </div>`;
+        }
+      }
+
+      function previewHeader(att, badge, url) {
+        return `
+          <div class="px-3.5 py-2 border-b border-[var(--card-border)] flex items-center justify-between gap-2 text-xs"
+               style="background-color: color-mix(in srgb, var(--card) 75%, transparent);">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold px-1.5 py-0.5 rounded-md shrink-0" style="background-color: color-mix(in srgb, ${badge.color} 15%, transparent); color: ${badge.color};">${badge.label}</span>
+              <span class="font-medium truncate" dir="auto">${escapeHtml(att.name)}</span>
+              ${att.size ? `<span class="text-[var(--muted-foreground)] hidden sm:inline shrink-0">${formatBytes(att.size)}</span>` : ""}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-ghost rounded-lg px-2 py-1">فتح</a>
+              <a href="${url}" download="${escapeHtml(att.name)}" class="btn-secondary rounded-lg px-2.5 py-1">تنزيل</a>
+            </div>
+          </div>`;
+      }
+
+      // ============================================================
+      // 10. VIEW 2: Files Library
+      // ============================================================
+      function renderLibraryView() {
+        const grid = document.getElementById("libraryGrid");
+        const q = state.librarySearch.trim().toLowerCase();
+        const typeFilter = state.libraryType;
+
+        const items = [];
+        state.tasks.forEach((task) => {
+          (task.attachments || []).forEach((att) => {
+            const kind = getFileKind(att);
+            if (typeFilter !== "all" && kind !== typeFilter) return;
+            if (q && !`${att.name} ${task.title} ${task.subject}`.toLowerCase().includes(q)) return;
+            items.push({ att, task, kind });
+          });
+        });
+
+        if (!items.length) {
+          grid.innerHTML = `<div class="surface-card rounded-2xl p-8 text-center sm:col-span-2 lg:col-span-3 text-xs text-[var(--muted-foreground)]">مفيش ملفات مطابقة. ارفع ملفات داخل مهامك وهتتجمع هنا تلقائيًا.</div>`;
+          return;
+        }
+
+        grid.innerHTML = items.map(({ att, task, kind }) => {
+          const badge = fileBadgeIcon(kind);
+          return `
+            <button type="button" class="surface-card rounded-2xl p-4 text-right flex flex-col gap-2.5 cursor-pointer hover:border-[var(--primary)] transition-colors open-lib-item"
+                    data-task-id="${escapeHtml(task.id)}" data-att-id="${escapeHtml(att.id)}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md" style="background-color: color-mix(in srgb, ${badge.color} 15%, transparent); color: ${badge.color};">${badge.label}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${att.size ? formatBytes(att.size) : (kind === "link" ? "رابط" : "")}</span>
+              </div>
+              <p class="text-sm font-bold truncate" dir="auto">${escapeHtml(att.name)}</p>
+              <div class="text-xs text-[var(--muted-foreground)] flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+                <span class="truncate">المهمة: ${escapeHtml(task.title)}</span>
+                <span class="pill-accent px-2 py-0.5 rounded-md shrink-0">${escapeHtml(task.subject || "عام")}</span>
+              </div>
+            </button>`;
+        }).join("");
+
+        grid.querySelectorAll(".open-lib-item").forEach((btn) => {
+          btn.onclick = () => {
+            state.selectedTaskId = btn.dataset.taskId;
+            state.selectedAttachmentId = btn.dataset.attId;
+            if (window.innerWidth < 1024) state.mobileDetailOpen = true;
+            switchView("tasks");
+          };
+        });
+      }
+
+      // ============================================================
+      // 11. VIEW 3: Progress Summary
+      // ============================================================
+      function renderStatsView() {
+        const el = document.getElementById("statsView");
+        const total = state.tasks.length;
+        const done = state.tasks.filter((t) => t.done).length;
+        const active = total - done;
+        const totalFocus = state.tasks.reduce((s, t) => s + (Number(t.focusMinutes) || 0), 0);
+        const totalFiles = state.tasks.reduce((s, t) => s + (t.attachments?.length || 0), 0);
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        const bySubject = {};
+        state.tasks.forEach((t) => {
+          const key = t.subject || "عام";
+          if (!bySubject[key]) bySubject[key] = { total: 0, done: 0, focus: 0 };
+          bySubject[key].total += 1;
+          if (t.done) bySubject[key].done += 1;
+          bySubject[key].focus += Number(t.focusMinutes) || 0;
+        });
+
+        el.innerHTML = `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="surface-card rounded-2xl p-4">
+              <p class="text-xs text-[var(--muted-foreground)]">نسبة الإنجاز</p>
+              <p class="text-2xl font-bold mt-1 tabular-nums">${pct}%</p>
+            </div>
+            <div class="surface-card rounded-2xl p-4">
+              <p class="text-xs text-[var(--muted-foreground)]">مهام قيد التنفيذ</p>
+              <p class="text-2xl font-bold mt-1 tabular-nums">${active}</p>
+            </div>
+            <div class="surface-card rounded-2xl p-4">
+              <p class="text-xs text-[var(--muted-foreground)]">إجمالي وقت التركيز</p>
+              <p class="text-2xl font-bold mt-1 tabular-nums">${totalFocus} د</p>
+            </div>
+            <div class="surface-card rounded-2xl p-4">
+              <p class="text-xs text-[var(--muted-foreground)]">ملفات وروابط مرفقة</p>
+              <p class="text-2xl font-bold mt-1 tabular-nums">${totalFiles}</p>
+            </div>
+          </div>
+
+          <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <h2 class="text-sm sm:text-base font-bold">التقدّم حسب المادة / التصنيف</h2>
+            ${Object.keys(bySubject).length === 0
+              ? `<p class="text-xs text-[var(--muted-foreground)]">لا توجد بيانات بعد.</p>`
+              : Object.entries(bySubject).map(([name, info]) => {
+                  const sp = info.total > 0 ? Math.round((info.done / info.total) * 100) : 0;
+                  return `
+                    <div class="flex flex-col gap-1.5">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold">${escapeHtml(name)}</span>
+                        <span class="text-[var(--muted-foreground)] tabular-nums">${info.done}/${info.total} مكتمل • ${info.focus} دقيقة تركيز</span>
+                      </div>
+                      <div class="w-full h-2.5 rounded-full overflow-hidden" style="background-color: color-mix(in srgb, var(--foreground) 8%, transparent);">
+                        <div class="h-full progress-fill ${sp === 100 ? "complete" : ""}" style="width: ${sp}%;"></div>
+                      </div>
+                    </div>`;
+                }).join("")}
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // 12. Task CRUD
+      // ============================================================
+      function selectTask(id, openMobile = false) {
+        state.selectedTaskId = id;
+        const task = state.tasks.find((t) => t.id === id);
+        state.selectedAttachmentId = task?.attachments?.[0]?.id ?? null;
+        state.inlineLinkOpen = false;
+        if (openMobile && window.innerWidth < 1024) state.mobileDetailOpen = true;
+        saveState();
+        renderTaskList();
+        renderDetailPane();
+      }
+
+      async function attachFilesToTask(taskId, files) {
+        const task = state.tasks.find((t) => t.id === taskId);
+        if (!task || !files.length) return;
+        task.attachments = task.attachments || [];
+        let lastId = null;
+        for (const file of files) {
+          const attId = uid("att");
+          await saveFileBlob(attId, file, { name: file.name, mime: file.type });
+          task.attachments.push({ id: attId, name: file.name, type: "file", mime: file.type || "", ext: getExt(file.name), size: file.size || 0, createdAt: Date.now() });
+          lastId = attId;
+        }
+        state.selectedTaskId = task.id;
+        state.selectedAttachmentId = lastId;
+        saveState(); renderAll();
+        showToast(files.length === 1 ? `تم إرفاق "${files[0].name}"` : `تم إرفاق ${files.length} ملفات`);
+      }
+
+      async function createTaskFromFiles(files) {
+        if (!files.length) return;
+        const cleanTitle = files[0].name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim() || "مهمة بملف";
+        const newTask = {
+          id: uid("task"),
+          title: files.length === 1 ? `مذاكرة: ${cleanTitle}` : `${cleanTitle} (+${files.length - 1} ملفات)`,
+          subject: "مذاكرة", priority: "medium", dueDate: todayISO(), done: false,
+          currentPage: 0, totalPages: 0, focusMinutes: 0, notes: "",
+          createdAt: Date.now(), updatedAt: Date.now(), subtasks: [], attachments: []
+        };
+        state.tasks.unshift(newTask);
+        await attachFilesToTask(newTask.id, files);
+        if (window.innerWidth < 1024) state.mobileDetailOpen = true;
+        renderAll();
+      }
+
+      function deleteTaskWithUndo(taskId) {
+        const idx = state.tasks.findIndex((t) => t.id === taskId);
+        if (idx === -1) return;
+        const removed = state.tasks[idx];
+        state.tasks.splice(idx, 1);
+        state.focusMode = false;
+        if (state.selectedTaskId === taskId) {
+          state.selectedTaskId = state.tasks[0]?.id ?? null;
+          state.selectedAttachmentId = state.tasks[0]?.attachments?.[0]?.id ?? null;
+          state.mobileDetailOpen = false;
+        }
+        saveState(); renderAll();
+        showToast(`تم حذف "${removed.title}"`, {
+          duration: 5000, actionLabel: "تراجع",
+          onAction: () => {
+            state.tasks.splice(Math.min(idx, state.tasks.length), 0, removed);
+            state.selectedTaskId = removed.id;
+            saveState(); renderAll(); showToast("تمت استعادة المهمة");
+          }
+        });
+      }
+
+      // ============================================================
+      // 13. Pomodoro Timer
+      // ============================================================
+      function updateTimerUI() {
+        const m = Math.floor(timer.remainingSeconds / 60);
+        const s = timer.remainingSeconds % 60;
+        const text = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        document.getElementById("headerTimerReadout").textContent = text;
+        document.getElementById("timerDisplay").textContent = text;
+        document.getElementById("timerModeLabel").textContent = timer.modeLabel;
+        document.getElementById("timerStartPauseBtn").textContent = timer.running ? "إيقاف مؤقت" : "ابدأ";
+        document.getElementById("headerTimerDot").classList.toggle("hidden", !timer.running);
+        const total = timer.modeMinutes * 60;
+        document.getElementById("timerProgressBar").style.width = `${total > 0 ? Math.min(100, Math.round(((total - timer.remainingSeconds) / total) * 100)) : 0}%`;
+        document.getElementById("timerMuteBtn").textContent = state.soundEnabled ? "🔊" : "🔇";
+      }
+      function pauseTimer() {
+        timer.running = false;
+        if (timer.intervalId) { clearInterval(timer.intervalId); timer.intervalId = null; }
+        updateTimerUI();
+      }
+      function startTimer() {
+        if (timer.running) return;
+        timer.running = true;
+        timer.intervalId = setInterval(() => {
+          if (timer.remainingSeconds > 0) {
+            timer.remainingSeconds -= 1; timer.elapsedInRun += 1; updateTimerUI();
+          } else {
+            pauseTimer(); playChime();
+            if (timer.modeMinutes >= 20) {
+              const t = getSelectedTask();
+              if (t) { t.focusMinutes = (t.focusMinutes || 0) + timer.modeMinutes; saveState(); renderAll(); }
+              showToast(`انتهت جلسة التركيز (${timer.modeMinutes} دقيقة)! أحسنت.`);
+            } else showToast("انتهت الاستراحة! جاهز نكمل؟");
+            timer.remainingSeconds = timer.modeMinutes * 60; timer.elapsedInRun = 0; updateTimerUI();
+          }
+        }, 1000);
+        updateTimerUI();
+      }
+
+      // ============================================================
+      // 14. Events & Boot
+      // ============================================================
+      function bindEvents() {
+        // Main nav tabs
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.addEventListener("click", () => switchView(btn.dataset.view));
+        });
+
+        // Toggle inline composer
+        document.getElementById("toggleNewTaskBtn").addEventListener("click", () => {
+          if (state.composerOpen) closeComposer();
+          else openComposer();
+        });
+        document.getElementById("closeComposerBtn").addEventListener("click", closeComposer);
+        document.getElementById("cancelComposerBtn").addEventListener("click", closeComposer);
+
+        document.querySelectorAll("#composerPriorityGroup .priority-choice").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.composerPriority = btn.dataset.priority;
+            updateComposerPriorityUI();
+          });
+        });
+
+        const cdz = document.getElementById("composerDropzone");
+        const cfi = document.getElementById("composerFileInput");
+        cdz.addEventListener("click", () => cfi.click());
+        cfi.addEventListener("change", (e) => {
+          Array.from(e.target.files || []).forEach((file) => state.composerPending.push({ kind: "file", file, tempId: uid("tmp") }));
+          cfi.value = ""; renderComposerPending();
+        });
+        cdz.addEventListener("dragover", (e) => { e.preventDefault(); cdz.classList.add("dropzone-active"); });
+        cdz.addEventListener("dragleave", () => cdz.classList.remove("dropzone-active"));
+        cdz.addEventListener("drop", (e) => {
+          e.preventDefault(); cdz.classList.remove("dropzone-active");
+          Array.from(e.dataTransfer?.files || []).forEach((file) => state.composerPending.push({ kind: "file", file, tempId: uid("tmp") }));
+          renderComposerPending();
+        });
+
+        document.getElementById("composerAddLinkBtn").addEventListener("click", () => {
+          const url = document.getElementById("composerLinkUrlInput").value.trim();
+          const name = document.getElementById("composerLinkTitleInput").value.trim() || url;
+          if (!url || safeUrl(url) === "#") return showToast("اكتب رابط صحيح يبدأ بـ https://", { type: "warning" });
+          state.composerPending.push({ kind: "link", name, url, tempId: uid("tmp") });
+          document.getElementById("composerLinkUrlInput").value = "";
+          document.getElementById("composerLinkTitleInput").value = "";
+          renderComposerPending();
+        });
+
+        document.getElementById("taskComposerForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const editId = document.getElementById("composerTaskId").value;
+          const title = document.getElementById("composerTitleInput").value.trim();
+          if (!title) return;
+          const subject = document.getElementById("composerSubjectInput").value.trim() || "عام";
+          const dueDate = document.getElementById("composerDueDateInput").value;
+          const totalPages = Math.max(0, Number(document.getElementById("composerTotalPagesInput").value) || 0);
+          let currentPage = Math.max(0, Number(document.getElementById("composerCurrentPageInput").value) || 0);
+          if (totalPages > 0 && currentPage > totalPages) currentPage = totalPages;
+          const notes = document.getElementById("composerNotesInput").value;
+
+          let target = null;
+          if (editId) {
+            target = state.tasks.find((t) => t.id === editId);
+            if (target) Object.assign(target, { title, subject, priority: state.composerPriority, dueDate, totalPages, currentPage, notes, updatedAt: Date.now() });
+          } else {
+            target = {
+              id: uid("task"), title, subject, priority: state.composerPriority, dueDate,
+              done: false, currentPage, totalPages, focusMinutes: 0, notes,
+              createdAt: Date.now(), updatedAt: Date.now(), subtasks: [], attachments: []
+            };
+            state.tasks.unshift(target);
+          }
+
+          if (target && state.composerPending.length) {
+            for (const item of state.composerPending) {
+              const attId = uid("att");
+              if (item.kind === "link") {
+                target.attachments.push({ id: attId, name: item.name, type: "link", url: item.url, createdAt: Date.now() });
+              } else {
+                await saveFileBlob(attId, item.file, { name: item.file.name, mime: item.file.type });
+                target.attachments.push({ id: attId, name: item.file.name, type: "file", mime: item.file.type || "", ext: getExt(item.file.name), size: item.file.size || 0, createdAt: Date.now() });
+              }
+              state.selectedAttachmentId = attId;
+            }
+          }
+
+          if (target) {
+            state.selectedTaskId = target.id;
+            if (window.innerWidth < 1024 && !editId) state.mobileDetailOpen = true;
+          }
+          closeComposer();
+          saveState();
+          switchView("tasks");
+          renderAll();
+          showToast(editId ? "تم تحديث المهمة" : "تمت إضافة المهمة بنجاح");
+        });
+
+        // Quick Add
+        document.getElementById("quickAddForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = document.getElementById("quickAddInput");
+          const title = input.value.trim();
+          if (!title) return;
+          const t = {
+            id: uid("task"), title, subject: state.subjectFilter !== "all" ? state.subjectFilter : "مذاكرة",
+            priority: "medium", dueDate: todayISO(), done: false, currentPage: 0, totalPages: 0,
+            focusMinutes: 0, notes: "", createdAt: Date.now(), updatedAt: Date.now(), subtasks: [], attachments: []
+          };
+          state.tasks.unshift(t); state.selectedTaskId = t.id; state.selectedAttachmentId = null;
+          input.value = ""; saveState(); renderAll(); showToast("تمت إضافة المهمة");
+        });
+
+        const qdz = document.getElementById("quickFileDropzone");
+        const qfi = document.getElementById("quickFileInput");
+        qdz.addEventListener("click", () => qfi.click());
+        qfi.addEventListener("change", async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length) await createTaskFromFiles(files);
+          qfi.value = "";
+        });
+        qdz.addEventListener("dragover", (e) => { e.preventDefault(); qdz.classList.add("dropzone-active"); });
+        qdz.addEventListener("dragleave", () => qdz.classList.remove("dropzone-active"));
+        qdz.addEventListener("drop", async (e) => {
+          e.preventDefault(); qdz.classList.remove("dropzone-active");
+          const files = Array.from(e.dataTransfer?.files || []);
+          if (files.length) await createTaskFromFiles(files);
+        });
+
+        // Search & Filters
+        document.getElementById("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderTaskList(); });
+        document.getElementById("sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; renderTaskList(); });
+        document.querySelectorAll(".filter-tab").forEach((btn) => {
+          btn.addEventListener("click", () => { state.filter = btn.dataset.filter; renderStatsAndFilters(); renderTaskList(); });
+        });
+        document.getElementById("librarySearchInput").addEventListener("input", (e) => { state.librarySearch = e.target.value; renderLibraryView(); });
+        document.getElementById("libraryTypeFilter").addEventListener("change", (e) => { state.libraryType = e.target.value; renderLibraryView(); });
+
+        // Timer controls
+        document.getElementById("timerToggleBtn").addEventListener("click", () => {
+          timer.panelOpen = !timer.panelOpen;
+          document.getElementById("timerPanel").classList.toggle("hidden", !timer.panelOpen);
+        });
+        document.getElementById("timerStartPauseBtn").addEventListener("click", () => timer.running ? pauseTimer() : startTimer());
+        document.getElementById("timerResetBtn").addEventListener("click", () => { pauseTimer(); timer.remainingSeconds = timer.modeMinutes * 60; timer.elapsedInRun = 0; updateTimerUI(); });
+        document.getElementById("timerLogBtn").addEventListener("click", () => {
+          const t = getSelectedTask();
+          if (!t) return showToast("اختر مهمة أولًا", { type: "warning" });
+          const mins = Math.max(1, Math.round(timer.elapsedInRun / 60));
+          t.focusMinutes = (t.focusMinutes || 0) + mins; timer.elapsedInRun = 0; saveState(); renderAll();
+          showToast(`تم تسجيل ${mins} دقيقة للمهمة`);
+        });
+        document.getElementById("timerMuteBtn").addEventListener("click", () => { state.soundEnabled = !state.soundEnabled; saveState(); updateTimerUI(); });
+        document.querySelectorAll(".timer-preset").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            pauseTimer(); timer.modeMinutes = Number(btn.dataset.timerMode); timer.modeLabel = btn.dataset.timerLabel;
+            timer.remainingSeconds = timer.modeMinutes * 60; timer.elapsedInRun = 0; updateTimerUI();
+          });
+        });
+
+        // More menu
+        const moreBtn = document.getElementById("moreMenuBtn");
+        const moreMenu = document.getElementById("moreMenuDropdown");
+        moreBtn.addEventListener("click", (e) => { e.stopPropagation(); moreMenu.classList.toggle("hidden"); });
+        document.addEventListener("click", () => moreMenu.classList.add("hidden"));
+
+        document.getElementById("exportDataBtn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), tasks: state.tasks }, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a"); a.href = url; a.download = `mahami-backup-${todayISO()}.json`; a.click();
+          URL.revokeObjectURL(url); showToast("تم تصدير النسخة الاحتياطية بنجاح");
+        });
+        const importInput = document.getElementById("importFileInput");
+        document.getElementById("importDataBtn").addEventListener("click", () => importInput.click());
+        importInput.addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (!Array.isArray(parsed.tasks)) throw new Error();
+            state.tasks = parsed.tasks; state.selectedTaskId = state.tasks[0]?.id ?? null;
+            saveState(); renderAll(); showToast("تم استيراد المهام بنجاح");
+          } catch { showToast("ملف غير صالح", { type: "error" }); }
+          importInput.value = "";
+        });
+        document.getElementById("clearCompletedBtn").addEventListener("click", () => {
+          const before = state.tasks.length;
+          state.tasks = state.tasks.filter((t) => !t.done);
+          if (state.tasks.length === before) return showToast("مفيش مهام مكتملة للحذف");
+          saveState(); renderAll(); showToast(`تم حذف ${before - state.tasks.length} مهمة مكتملة`);
+        });
+        document.getElementById("resetDemoBtn").addEventListener("click", () => {
+          const demos = createDemoTasks();
+          state.tasks = [...demos, ...state.tasks];
+          state.selectedTaskId = demos[0].id;
+          state.selectedAttachmentId = demos[0].attachments[0]?.id ?? null;
+          saveState(); renderAll(); showToast("تمت إضافة الأمثلة التوضيحية");
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener("keydown", (e) => {
+          const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+          if (e.key === "Escape") {
+            if (state.composerOpen) closeComposer();
+            else if (state.focusMode) { state.focusMode = false; renderDetailPane(); }
+          } else if (e.key === "/" && !typing) {
+            e.preventDefault(); document.getElementById("searchInput").focus();
+          }
+        });
+
+        let lastIsMobile = window.innerWidth < 1024;
+        window.addEventListener("resize", () => {
+          const nowIsMobile = window.innerWidth < 1024;
+          if (nowIsMobile !== lastIsMobile) { lastIsMobile = nowIsMobile; renderDetailPane(); }
+        });
+      }
+
+      function renderAll() {
+        renderStatsAndFilters();
+        renderTaskList();
+        renderDetailPane();
+        if (state.view === "library") renderLibraryView();
+        if (state.view === "stats") renderStatsView();
+        updateTimerUI();
+      }
+
+      // Standalone Light / Dark theme toggle
+      function applyStandaloneTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) btn.textContent = theme === "dark" ? "☀️" : "🌙";
+        try { localStorage.setItem("mahami_theme", theme); } catch {}
+      }
+      const savedTheme = (() => {
+        try { return localStorage.getItem("mahami_theme") || "light"; } catch { return "light"; }
+      })();
+      applyStandaloneTheme(savedTheme);
+      document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        applyStandaloneTheme(cur === "dark" ? "light" : "dark");
+      });
+
+      // Register PWA Service Worker & Install button
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById("installAppBtn");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) { installBtn.classList.remove("hidden"); installBtn.classList.add("flex"); }
+      });
+      installBtn?.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.classList.add("hidden");
+        installBtn.classList.remove("flex");
+        if (choice && choice.outcome === "accepted") {
+          showToast("تم تثبيت تطبيق مهامي بنجاح!");
+        }
+      });
+
+      loadState();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
